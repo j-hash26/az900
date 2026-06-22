@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AZ-900">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a66c2">
+<title>AZ-900 学習クイズ</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1b2330; --muted:#5b6675;
+    --line:#e3e8f0; --brand:#0a66c2; --brand-d:#084d92;
+    --ok:#1a8f4d; --ok-bg:#e7f7ee; --ng:#c5372c; --ng-bg:#fdeceb;
+    --chip:#eef3fb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;-webkit-text-size-adjust:100%}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand-d));color:#fff;
+    padding:18px 20px}
+  header h1{margin:0;font-size:1.25rem;letter-spacing:.02em}
+  header p{margin:4px 0 0;font-size:.82rem;opacity:.9}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(20,40,80,.05)}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  label.fld{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  select,button{font-size:.9rem;font-family:inherit}
+  select{padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+  button{cursor:pointer;border:none;border-radius:9px;padding:9px 14px;font-weight:600;transition:.15s}
+  .btn{background:var(--brand);color:#fff}
+  .btn:hover{background:var(--brand-d)}
+  .btn.sub{background:var(--chip);color:var(--brand-d)}
+  .btn.sub:hover{background:#dfe9f7}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
+  .bar > i{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
+  .stat{display:flex;gap:18px;flex-wrap:wrap;font-size:.84rem;color:var(--muted);margin-top:10px}
+  .stat b{color:var(--ink)}
+  .chip{display:inline-block;background:var(--chip);color:var(--brand-d);font-size:.72rem;
+    font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:10px}
+  .q{font-size:1.06rem;font-weight:600;margin:2px 0 14px;white-space:pre-wrap}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);
+    border-radius:11px;cursor:pointer;background:#fff;transition:.12s;font-size:.95rem}
+  .opt:hover{border-color:#b9cdec;background:#fafcff}
+  .opt .mk{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #c4cede;display:grid;
+    place-items:center;font-size:.74rem;font-weight:700;color:var(--muted);margin-top:1px}
+  .opt.sel{border-color:var(--brand);background:#f3f8ff}
+  .opt.sel .mk{border-color:var(--brand);background:var(--brand);color:#fff}
+  .opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.correct .mk{border-color:var(--ok);background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--ng);background:var(--ng-bg)}
+  .opt.wrong .mk{border-color:var(--ng);background:var(--ng);color:#fff}
+  .opt.locked{cursor:default}
+  .feedback{margin-top:14px;padding:13px 15px;border-radius:11px;font-size:.92rem;display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--ok-bg);border:1px solid #bfe6cd}
+  .feedback.ng{background:var(--ng-bg);border:1px solid #f3c5c0}
+  .feedback .ttl{font-weight:700;margin-bottom:4px}
+  .feedback .exp{color:#33404f}
+  .nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}
+  .pos{font-size:.82rem;color:var(--muted)}
+  .hint{font-size:.78rem;color:var(--muted);margin-top:8px}
+  .hidden{display:none!important}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px}
+  a{color:var(--brand)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .right{margin-left:auto}
+  @media(max-width:520px){.controls{gap:10px}.right{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>AZ-900 学習クイズ</h1>
+  <p>Microsoft Azure Fundamentals ／ 順番に解いて全問マスター</p>
+</header>
+
+<div class="wrap">
+
+  <!-- 設定パネル -->
+  <div class="card">
+    <div class="controls">
+      <label class="fld">分野（ドメイン）
+        <select id="domain"></select>
+      </label>
+      <label class="fld">出題順
+        <select id="order">
+          <option value="seq">順番どおり</option>
+          <option value="shuffle">ランダム</option>
+        </select>
+      </label>
+      <label class="fld">モード
+        <select id="mode">
+          <option value="all">すべての問題</option>
+          <option value="review">要復習のみ（間違えた問題）</option>
+          <option value="unseen">未着手のみ</option>
+        </select>
+      </label>
+      <div class="right row">
+        <button class="btn sub" id="importBtn" title="自分で作った問題ファイル(JSON)を読み込みます">問題ファイルを読み込む</button>
+        <input type="file" id="fileInput" accept=".json,application/json" class="hidden">
+      </div>
+    </div>
+    <div class="bar"><i id="progBar"></i></div>
+    <div class="stat">
+      <span>進捗 <b id="sProgress">0 / 0</b></span>
+      <span>正答率 <b id="sAccuracy">—</b></span>
+      <span>要復習 <b id="sReview">0</b> 問</span>
+      <span class="right"><button class="btn ghost" id="resetBtn">学習記録をリセット</button></span>
+    </div>
+    <div class="hint" id="srcHint"></div>
+  </div>
+
+  <!-- 問題カード -->
+  <div class="card" id="quizCard">
+    <span class="chip" id="qDomain">—</span>
+    <div class="q" id="qText">読み込み中…</div>
+    <div class="opts" id="qOpts"></div>
+    <div class="feedback" id="qFeed"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn">← 前へ</button>
+      <span class="pos" id="qPos">—</span>
+      <button class="btn" id="checkBtn">採点する</button>
+      <button class="btn" id="nextBtn">次へ →</button>
+    </div>
+    <div class="hint">ヒント：選択肢を選んで「採点する」。正解すると自動で記録され、間違えた問題は「要復習のみ」モードで繰り返し練習できます。</div>
+  </div>
+
+  <div class="card hidden" id="emptyCard">
+    <div class="empty" id="emptyMsg"></div>
+  </div>
+
+</div>
+
+<!-- 問題データ（ここを編集して問題を追加できます。同じ形式で増やしてください） -->
+<script id="questionData" type="application/json">
+{
+  "questions": [
+    {"id": 1, "domain": "クラウドの概念", "question": "サーバーを購入せず、使用したリソースの分だけ毎月支払うクラウドの費用モデルはどれですか？", "options": ["資本支出（CapEx）", "運用支出（OpEx）", "減価償却費", "固定資産税"], "answer": 1, "explanation": "従量課金で使った分だけ支払う形態は運用支出（OpEx）です。クラウドの大きな利点で、初期投資を抑えられます。CapExは設備をあらかじめ購入する形態です。"},
+    {"id": 2, "domain": "クラウドの概念", "question": "オンプレミスで自社サーバーを購入・設置するために初期に大きく投資する費用は、次のどれに分類されますか？", "options": ["運用支出（OpEx）", "従量課金", "資本支出（CapEx）", "サブスクリプション費用"], "answer": 2, "explanation": "ハードウェアを前もって購入する初期投資は資本支出（CapEx）です。クラウドは原則としてCapExからOpExへ移行できる点がメリットです。"},
+    {"id": 3, "domain": "クラウドの概念", "question": "システムが停止せず、約束されたSLAの稼働率を維持できる能力を表すクラウドの利点はどれですか？", "options": ["高可用性", "弾力性", "俊敏性", "移植性"], "answer": 0, "explanation": "高可用性（High Availability）は、ダウンタイムを最小化しサービスを継続できる能力です。Azureはサービスごとに稼働率のSLAを提示しています。"},
+    {"id": 4, "domain": "クラウドの概念", "question": "1台の仮想マシンにCPUやメモリを追加して処理能力を高める方法を何と呼びますか？", "options": ["水平スケーリング（スケールアウト）", "垂直スケーリング（スケールアップ）", "ロードバランシング", "レプリケーション"], "answer": 1, "explanation": "既存インスタンスのスペック（CPU・メモリ）を増強するのは垂直スケーリング（スケールアップ）です。インスタンスの台数を増やすのは水平スケーリング（スケールアウト）です。"},
+    {"id": 5, "domain": "クラウドの概念", "question": "負荷の増加に対し、同じ仕様のインスタンスを台数を増やして対応する方法はどれですか？", "options": ["垂直スケーリング（スケールアップ）", "水平スケーリング（スケールアウト）", "縮退運転", "アーカイブ"], "answer": 1, "explanation": "インスタンスの数を増減して負荷に対応するのが水平スケーリング（スケールアウト）です。クラウドではVM Scale Setsなどで自動化できます。"},
+    {"id": 6, "domain": "クラウドの概念", "question": "需要の増減に追従して、自動でリソースを増やしたり減らしたりするクラウドの特性はどれですか？", "options": ["弾力性（Elasticity）", "信頼性", "一貫性", "局所性"], "answer": 0, "explanation": "需要に応じて自動で増減できる特性が弾力性（Elasticity）です。スケーラビリティが容量変更の能力を指すのに対し、弾力性は自動追従に重点があります。"},
+    {"id": 7, "domain": "クラウドの概念", "question": "システムに障害が起きても復旧し、稼働し続けられる能力を表すクラウドの利点はどれですか？", "options": ["信頼性（Reliability）", "俊敏性", "従量課金", "移植性"], "answer": 0, "explanation": "信頼性（Reliability）は障害から回復しサービスを継続できる能力です。Azureのグローバルインフラと可用性ゾーンが信頼性を支えます。"},
+    {"id": 8, "domain": "クラウドの概念", "question": "クラウドがもたらす「予測可能性（Predictability）」に最も当てはまる説明はどれですか？", "options": ["誰でも無制限に無料で使える", "コストと性能の両面で見通しを立てやすい", "オンプレミスより必ず安い", "障害が一切発生しない"], "answer": 1, "explanation": "予測可能性は、パフォーマンス（必要なリソースを確保）とコスト（使用量から見積もり）の両面で見通しを立てやすいことを指します。"},
+    {"id": 9, "domain": "クラウドの概念", "question": "多数の顧客で大規模インフラを共有することで、単価が下がりコストメリットが生まれる考え方はどれですか？", "options": ["規模の経済（Economies of Scale）", "ベンダーロックイン", "デフォルト拒否", "最小権限"], "answer": 0, "explanation": "クラウド事業者が巨大なインフラを多くの顧客で共有することで単価を下げられる仕組みを規模の経済と呼びます。"},
+    {"id": 10, "domain": "クラウドの概念", "question": "インターネット経由で誰でも利用でき、ハードウェアを事業者が所有・管理するクラウドモデルはどれですか？", "options": ["プライベートクラウド", "パブリッククラウド", "ハイブリッドクラウド", "コミュニティクラウド"], "answer": 1, "explanation": "パブリッククラウドは事業者がインフラを所有・管理し、複数の組織が共有します。Azureはパブリッククラウドの代表例です。"},
+    {"id": 11, "domain": "クラウドの概念", "question": "特定の組織が専有し、自社またはサードパーティのデータセンターで運用するクラウドモデルはどれですか？", "options": ["パブリッククラウド", "プライベートクラウド", "ハイブリッドクラウド", "マルチパブリック"], "answer": 1, "explanation": "プライベートクラウドは単一組織が専有する環境で、より高い制御とカスタマイズが可能です。一方でコストや管理負担は大きくなります。"},
+    {"id": 12, "domain": "クラウドの概念", "question": "オンプレミス環境とパブリッククラウドを連携させ、両方を組み合わせて使うモデルはどれですか？", "options": ["プライベートクラウド", "ハイブリッドクラウド", "パブリッククラウド", "シングルテナント"], "answer": 1, "explanation": "ハイブリッドクラウドはオンプレミスとパブリッククラウドを組み合わせ、柔軟性と既存資産の活用を両立します。"},
+    {"id": 13, "domain": "クラウドの概念", "question": "OSやミドルウェアを自分で管理でき、最も自由度が高いクラウドサービスの種類はどれですか？", "options": ["SaaS", "PaaS", "IaaS", "FaaS"], "answer": 2, "explanation": "IaaS（Infrastructure as a Service）では、仮想マシンやネットワークなどのインフラが提供され、OS以上は利用者が管理します。自由度は最も高い反面、管理負担も大きくなります。"},
+    {"id": 14, "domain": "クラウドの概念", "question": "開発者がOSやサーバーの管理をせずに、アプリのコード開発・公開に集中できるサービスの種類はどれですか？", "options": ["IaaS", "PaaS", "SaaS", "オンプレミス"], "answer": 1, "explanation": "PaaS（Platform as a Service）はOSやランタイムを事業者が管理し、開発者はアプリ開発に集中できます。Azure App ServiceやAzure SQL Databaseが該当します。"},
+    {"id": 15, "domain": "クラウドの概念", "question": "Microsoft 365 や Outlook on the web のように、完成したアプリをそのまま利用する形態はどれですか？", "options": ["IaaS", "PaaS", "SaaS", "DaaS"], "answer": 2, "explanation": "SaaS（Software as a Service）は、完成したソフトウェアをサブスクリプションで利用する形態です。利用者の管理範囲は最も狭くなります。"},
+    {"id": 16, "domain": "クラウドの概念", "question": "責任共有モデルで、IaaS・PaaS・SaaSのいずれでも常に「顧客」が責任を持つ領域はどれですか？", "options": ["物理データセンターのセキュリティ", "物理ネットワーク機器", "データとアカウント／IDの管理", "ホストの物理サーバー"], "answer": 2, "explanation": "データそのもの、デバイス、アカウントとIDの管理は、どのサービスモデルでも常に顧客の責任です。"},
+    {"id": 17, "domain": "クラウドの概念", "question": "責任共有モデルで、どのサービスモデルでも常に「クラウド事業者（Microsoft）」が責任を持つ領域はどれですか？", "options": ["物理ホスト・物理ネットワーク・データセンター", "ユーザーアカウントの管理", "保存するデータの内容", "アクセス権の設定"], "answer": 0, "explanation": "物理ホスト、物理ネットワーク、データセンターの物理セキュリティは、常にクラウド事業者の責任です。"},
+    {"id": 18, "domain": "クラウドの概念", "question": "IaaSの仮想マシンを使う場合、OSのパッチ適用（更新）の責任は誰にありますか？", "options": ["常にMicrosoft", "顧客（利用者）", "インターネットサービスプロバイダー", "誰の責任でもない"], "answer": 1, "explanation": "IaaSではOS以上の管理は顧客の責任です。したがってゲストOSのパッチ適用は利用者が行います。PaaS／SaaSでは事業者側が担当します。"},
+    {"id": 19, "domain": "クラウドの概念", "question": "災害でリージョン全体が停止した際に、別の場所へ切り替えて業務を継続できるようにする取り組みはどれですか？", "options": ["ディザスターリカバリー（災害復旧）", "垂直スケーリング", "タグ付け", "圧縮"], "answer": 0, "explanation": "ディザスターリカバリーは、大規模障害や災害からシステムを復旧させる計画・仕組みです。Azureのリージョンペアなどが活用されます。"},
+    {"id": 20, "domain": "クラウドの概念", "question": "新しいリソースを数分で展開でき、アイデアを素早く形にできるクラウドの利点を何と呼びますか？", "options": ["俊敏性（Agility）", "規模の経済", "信頼性", "予測可能性"], "answer": 0, "explanation": "俊敏性（Agility）は、必要なリソースを迅速に展開・破棄でき、市場投入までの時間を短縮できる利点です。"},
+    {"id": 21, "domain": "クラウドの概念", "question": "既存の社内VMをほぼそのままクラウドへ移行（リフト＆シフト）したい場合、最も適したサービスの種類はどれですか？", "options": ["SaaS", "PaaS", "IaaS", "ノーコード"], "answer": 2, "explanation": "OSや構成を維持したまま移行するリフト＆シフトには、仮想マシンを提供するIaaSが適しています。"},
+    {"id": 22, "domain": "クラウドの概念", "question": "クラウドの「セキュリティとガバナンス」面の利点として最も適切なものはどれですか？", "options": ["セキュリティ更新やポリシーを一元的に適用・管理しやすい", "すべての攻撃を100%防げる", "認証が不要になる", "暗号化が禁止される"], "answer": 0, "explanation": "クラウドでは更新の自動適用やポリシーによる標準の強制など、統制を一元化しやすくなります。完全な無敵を意味するわけではありません。"},
+    {"id": 23, "domain": "クラウドの概念", "question": "ハードウェアの初期購入が不要になることは、クラウドのどの利点に直接つながりますか？", "options": ["初期コスト（CapEx）の削減", "通信速度の保証", "ライセンス義務の消滅", "完全な無停止保証"], "answer": 0, "explanation": "クラウドは設備を購入せず利用できるため、初期投資（CapEx）を削減し、運用コスト（OpEx）へ移行できます。"},
+    {"id": 24, "domain": "クラウドの概念", "question": "サービスを構成や管理する「クラウドの管理（in/of the cloud）」の容易さを表す利点はどれですか？", "options": ["移植性", "管理性（Manageability）", "局所性", "冗長性"], "answer": 1, "explanation": "管理性は、テンプレートや自動スケール、Webポータル等でリソースを容易に構成・運用できることを指します。"},
+    {"id": 25, "domain": "クラウドの概念", "question": "サブスクリプション型でアプリを利用し、利用者がインフラもアプリも一切管理しないのはどのモデルですか？", "options": ["IaaS", "PaaS", "SaaS", "ベアメタル"], "answer": 2, "explanation": "SaaSでは、インフラ・OS・アプリのすべてを事業者が管理し、利用者は機能を使うことに集中します。"},
+    {"id": 26, "domain": "クラウドの概念", "question": "可用性ゾーンや冗長構成により、一部のコンポーネント障害が起きても稼働し続ける設計を何と呼びますか？", "options": ["フォールトトレランス（耐障害性）", "ベンダーロックイン", "シングルポイント設計", "コールドスタート"], "answer": 0, "explanation": "フォールトトレランスは、一部障害が起きてもシステム全体が動作を続けられる設計です。冗長化や可用性ゾーンの活用で実現します。"},
+    {"id": 27, "domain": "クラウドの概念", "question": "「スケールアップ」と「スケールアウト」の違いとして正しいものはどれですか？", "options": ["スケールアップは台数増、スケールアウトは性能増", "スケールアップは性能増、スケールアウトは台数増", "両者は同じ意味", "どちらもデータ削除を指す"], "answer": 1, "explanation": "スケールアップ（垂直）は1台の性能を増強、スケールアウト（水平）はインスタンスの台数を増やします。"},
+    {"id": 28, "domain": "クラウドの概念", "question": "予算をあらかじめ確保せず、需要に応じて支払い額が変動する従量課金モデルの主な利点はどれですか？", "options": ["使った分だけ支払うため無駄なコストを抑えられる", "通信が必ず無料になる", "障害が起きなくなる", "ライセンスが不要になる"], "answer": 0, "explanation": "従量課金（消費ベース）では、使用量に応じて支払うため、過剰なリソース確保による無駄を減らせます。"},
+    {"id": 29, "domain": "クラウドの概念", "question": "事業継続（BCDR）の観点で、クラウドが特に役立つ理由として最も適切なものはどれですか？", "options": ["地理的に離れた場所へ自動的にデータを複製・復旧できる", "従業員を自動で雇用できる", "電気代が無料になる", "すべての法令を自動で順守できる"], "answer": 0, "explanation": "クラウドは地理的に分散したインフラを使い、バックアップやレプリケーション、災害復旧を比較的容易に実現できます。"},
+    {"id": 30, "domain": "クラウドの概念", "question": "オンプレミス運用と比べたクラウドの「総所有コスト（TCO）」に関する説明として適切なものはどれですか？", "options": ["ハードウェア購入・電力・運用人件費などを含めて比較する考え方", "通信料金のみを指す", "ライセンス費用だけを指す", "初期費用のみを指す"], "answer": 0, "explanation": "TCO（総所有コスト）は、ハードウェア・電力・冷却・運用人件費なども含めた総額で比較する考え方です。Azureには比較用のTCO計算ツールがあります。"},
+    {"id": 31, "domain": "Azureのアーキテクチャとサービス", "question": "Azureで地理的に離れた複数のデータセンターをまとめた、デプロイ先となる地理的な単位はどれですか？", "options": ["可用性ゾーン", "リージョン", "サブスクリプション", "リソースグループ"], "answer": 1, "explanation": "リージョンは、低遅延ネットワークで接続された1つ以上のデータセンターの集合で、リソースの配置先を選ぶ地理的単位です。"},
+    {"id": 32, "domain": "Azureのアーキテクチャとサービス", "question": "同じ地理的領域内の2つのリージョンを組み合わせ、災害復旧や計画的更新の順次適用に使う仕組みはどれですか？", "options": ["可用性セット", "リージョンペア", "管理グループ", "サブネット"], "answer": 1, "explanation": "リージョンペアは、同一地域内で約数百km以上離れた2リージョンの組で、災害時の冗長性や更新の非同時適用に利用されます。"},
+    {"id": 33, "domain": "Azureのアーキテクチャとサービス", "question": "1つのリージョン内にあり、物理的に分離されたデータセンター単位で、データセンター障害から保護するものはどれですか？", "options": ["リージョンペア", "可用性ゾーン", "リソースグループ", "テナント"], "answer": 1, "explanation": "可用性ゾーンは、リージョン内で電源・冷却・ネットワークが独立した物理的に分離された場所です。複数ゾーンに分散すると単一ゾーン障害から保護できます。"},
+    {"id": 34, "domain": "Azureのアーキテクチャとサービス", "question": "同一データセンター内でVMを障害ドメインと更新ドメインに分散し、ハード障害や更新時の同時停止を避ける仕組みはどれですか？", "options": ["可用性セット", "リージョンペア", "VNetピアリング", "管理グループ"], "answer": 0, "explanation": "可用性セットは、障害ドメイン（電源・ネットワーク）と更新ドメイン（メンテナンス単位）にVMを分散し、単一障害点や更新による同時停止を防ぎます。"},
+    {"id": 35, "domain": "Azureのアーキテクチャとサービス", "question": "米国政府機関向けなど、特定のコンプライアンス要件に対応するために分離して提供される特別なリージョンはどれですか？", "options": ["ソブリン（独立）リージョン", "エッジゾーン", "ピアリングリージョン", "ホットリージョン"], "answer": 0, "explanation": "Azure GovernmentやAzure China（21Vianet運営）のようなソブリンリージョンは、通常のパブリックリージョンから分離され、特定の規制要件に対応します。"},
+    {"id": 36, "domain": "Azureのアーキテクチャとサービス", "question": "複数の関連リソースをまとめて管理・課金・削除できる「論理的な入れ物」はどれですか？", "options": ["サブスクリプション", "リソースグループ", "管理グループ", "可用性ゾーン"], "answer": 1, "explanation": "リソースグループは、関連リソースをまとめて配置・管理・一括削除できる論理コンテナです。リソースは必ず1つのリソースグループに属します。"},
+    {"id": 37, "domain": "Azureのアーキテクチャとサービス", "question": "Azureの利用とコストの請求境界であり、リソースグループを束ねる単位はどれですか？", "options": ["管理グループ", "サブスクリプション", "テナント", "リソース"], "answer": 1, "explanation": "サブスクリプションは課金とアクセス管理の境界で、複数のリソースグループを含みます。組織は用途別に複数のサブスクリプションを持てます。"},
+    {"id": 38, "domain": "Azureのアーキテクチャとサービス", "question": "複数のサブスクリプションをまとめて、ポリシーやアクセス制御を一括で適用できる最上位の階層はどれですか？", "options": ["リソースグループ", "可用性セット", "管理グループ", "サブネット"], "answer": 2, "explanation": "管理グループは複数のサブスクリプションをまとめ、ガバナンス（ポリシーやRBAC）を組織全体に一括適用できる階層です。"},
+    {"id": 39, "domain": "Azureのアーキテクチャとサービス", "question": "Azureのリソース階層を「広い→狭い」の順に並べたものとして正しいのはどれですか？", "options": ["リソース → リソースグループ → サブスクリプション → 管理グループ", "管理グループ → サブスクリプション → リソースグループ → リソース", "サブスクリプション → 管理グループ → リソース → リソースグループ", "リソースグループ → リソース → 管理グループ → サブスクリプション"], "answer": 1, "explanation": "階層は上から、管理グループ → サブスクリプション → リソースグループ → リソース の順です。上位で設定したガバナンスは下位へ継承されます。"},
+    {"id": 40, "domain": "Azureのアーキテクチャとサービス", "question": "OSへのフルコントロールが必要で、構成を自分で管理したい場合に最適なコンピューティングサービスはどれですか？", "options": ["Azure Functions", "Azure Virtual Machines", "Azure App Service", "Azure Logic Apps"], "answer": 1, "explanation": "Azure Virtual Machines（IaaS）はOS以上を自分で管理でき、最も自由度が高い選択肢です。PaaS／サーバーレスではOS管理はMicrosoftが担います。"},
+    {"id": 41, "domain": "Azureのアーキテクチャとサービス", "question": "同一構成のVMを需要に応じて自動的に増減（自動スケール）させたい場合に使うサービスはどれですか？", "options": ["可用性セット", "Virtual Machine Scale Sets", "Azure Files", "ExpressRoute"], "answer": 1, "explanation": "Virtual Machine Scale Sets は、同一構成のVM群を自動スケールでき、負荷分散と組み合わせて大規模ワークロードに対応します。"},
+    {"id": 42, "domain": "Azureのアーキテクチャとサービス", "question": "WebアプリやAPIを、サーバーOSの管理なしでホストできるPaaSサービスはどれですか？", "options": ["Azure App Service", "Azure Virtual Machines", "Azure Data Box", "Azure DNS"], "answer": 0, "explanation": "Azure App Service は、Webアプリ・API・モバイルバックエンドをホストするPaaSで、スケールやデプロイを簡単に行えます。"},
+    {"id": 43, "domain": "Azureのアーキテクチャとサービス", "question": "イベント発生時にだけコードを実行し、実行回数や時間に応じて課金される「サーバーレス」サービスはどれですか？", "options": ["Azure Functions", "Azure Kubernetes Service", "Azure Virtual Desktop", "Azure VM"], "answer": 0, "explanation": "Azure Functions はイベント駆動のサーバーレス実行環境で、サーバー管理が不要、実行した分だけ課金されます。"},
+    {"id": 44, "domain": "Azureのアーキテクチャとサービス", "question": "単一のコンテナを素早く・簡単に起動したいときに最適な、オーケストレーション不要のサービスはどれですか？", "options": ["Azure Kubernetes Service", "Azure Container Instances", "Azure App Service", "Virtual Machine Scale Sets"], "answer": 1, "explanation": "Azure Container Instances（ACI）は、単一または少数のコンテナを手早く実行する用途に向き、クラスター管理が不要です。"},
+    {"id": 45, "domain": "Azureのアーキテクチャとサービス", "question": "多数のコンテナを本番運用でオーケストレーション（自動配置・スケール・復旧）するためのマネージドサービスはどれですか？", "options": ["Azure Container Instances", "Azure Kubernetes Service", "Azure Functions", "Azure Files"], "answer": 1, "explanation": "Azure Kubernetes Service（AKS）は、Kubernetesによるコンテナのオーケストレーションをマネージドで提供します。大規模・本番運用向けです。"},
+    {"id": 46, "domain": "Azureのアーキテクチャとサービス", "question": "クラウド上に仮想デスクトップ環境を提供し、どこからでも安全にWindowsデスクトップを利用できるサービスはどれですか？", "options": ["Azure Virtual Desktop", "Azure App Service", "Azure Arc", "Azure Monitor"], "answer": 0, "explanation": "Azure Virtual Desktop（AVD）は、クラウドでWindowsデスクトップ／アプリを配信する仮想デスクトップ基盤（VDI）サービスです。"},
+    {"id": 47, "domain": "Azureのアーキテクチャとサービス", "question": "Azure内のリソース同士をプライベートに通信させるための、論理的に分離されたネットワークはどれですか？", "options": ["仮想ネットワーク（VNet）", "リソースグループ", "可用性ゾーン", "管理グループ"], "answer": 0, "explanation": "仮想ネットワーク（VNet）は、Azure内のプライベートネットワーク境界で、リソース間の安全な通信やオンプレミス接続の基盤になります。"},
+    {"id": 48, "domain": "Azureのアーキテクチャとサービス", "question": "1つの仮想ネットワークをアドレス範囲ごとに区切り、リソースを整理・分離する単位はどれですか？", "options": ["サブネット", "テナント", "リージョン", "タグ"], "answer": 0, "explanation": "サブネットはVNetをアドレス範囲で分割し、リソースの整理やセキュリティ境界（NSGの適用）に使います。"},
+    {"id": 49, "domain": "Azureのアーキテクチャとサービス", "question": "2つの仮想ネットワークを接続し、相互に低遅延でプライベート通信させる機能はどれですか？", "options": ["VNetピアリング", "ExpressRoute", "リージョンペア", "可用性セット"], "answer": 0, "explanation": "VNetピアリングは、2つのVNetをMicrosoftバックボーン経由で接続し、低遅延・高帯域でプライベート通信を可能にします。"},
+    {"id": 50, "domain": "Azureのアーキテクチャとサービス", "question": "オンプレミスとAzureを、インターネット越しに暗号化されたトンネルで接続するサービスはどれですか？", "options": ["ExpressRoute", "VPN Gateway", "Azure DNS", "VNetピアリング"], "answer": 1, "explanation": "VPN Gatewayは、IPsecで暗号化したサイト間VPNをインターネット経由で確立します。専用線ではなく公衆網を使う点がExpressRouteとの違いです。"},
+    {"id": 51, "domain": "Azureのアーキテクチャとサービス", "question": "インターネットを経由せず、専用のプライベート接続でオンプレミスとAzureを結ぶサービスはどれですか？", "options": ["VPN Gateway", "ExpressRoute", "Azure Bastion", "Azure Firewall"], "answer": 1, "explanation": "ExpressRouteは、接続プロバイダー経由の専用プライベート接続で、インターネットを通らないため高い信頼性・低遅延・セキュリティを提供します。"},
+    {"id": 52, "domain": "Azureのアーキテクチャとサービス", "question": "画像・動画・バックアップなど大量の非構造化データの保存に最適なAzureストレージはどれですか？", "options": ["Azure SQL Database", "Azure Blob Storage", "Azure Table Storage", "Azure Cosmos DB"], "answer": 1, "explanation": "Blob Storageは非構造化データ（オブジェクト）の大量保存に適します。SQL Databaseはリレーショナル、Table StorageはNoSQLのキー／属性データ向けです。"},
+    {"id": 53, "domain": "Azureのアーキテクチャとサービス", "question": "ストレージの冗長オプションのうち、最も安価で、単一リージョン内に3つのコピーを保持するものはどれですか？", "options": ["geoゾーン冗長ストレージ（GZRS）", "geo冗長ストレージ（GRS）", "ローカル冗長ストレージ（LRS）", "読み取りアクセスGRS"], "answer": 2, "explanation": "LRS（ローカル冗長ストレージ）は、単一データセンター内にデータを3重に複製する最も安価な方式です。データセンター障害には対応できません。"},
+    {"id": 54, "domain": "Azureのアーキテクチャとサービス", "question": "リージョン全体の災害に備え、数百km離れた別リージョンへデータを複製する冗長オプションはどれですか？", "options": ["ローカル冗長ストレージ（LRS）", "ゾーン冗長ストレージ（ZRS）", "geo冗長ストレージ（GRS）", "プレミアムSSD"], "answer": 2, "explanation": "GRS（geo冗長ストレージ）は、プライマリの3コピーに加え、離れたセカンダリリージョンにも複製し、リージョン規模の災害から保護します。"},
+    {"id": 55, "domain": "Azureのアーキテクチャとサービス", "question": "アクセス頻度が極めて低い長期保管データを、最も安価に保存できるBlobのアクセス層はどれですか？", "options": ["ホット層", "クール層", "アーカイブ層", "プレミアム層"], "answer": 2, "explanation": "アーカイブ層は保存単価が最も安い一方、データ取り出しには時間とコストがかかります。頻繁にアクセスするデータはホット層が適します。"},
+    {"id": 56, "domain": "Azureのアーキテクチャとサービス", "question": "オンプレミスのファイルサーバーのように、SMBでマウントして共有できるマネージドなファイル共有サービスはどれですか？", "options": ["Azure Files", "Azure Blob Storage", "Azure Queue Storage", "Azure NetApp 不要"], "answer": 0, "explanation": "Azure Files は、SMB／NFSでマウントできるフルマネージドのファイル共有で、複数のVMやオンプレミスから同時アクセスできます。"},
+    {"id": 57, "domain": "Azureのアーキテクチャとサービス", "question": "ネットワーク経由では時間がかかる数十TB規模のデータを、物理デバイスでオフライン転送するサービスはどれですか？", "options": ["AzCopy", "Azure Data Box", "Azure Migrate", "Storage Explorer"], "answer": 1, "explanation": "Azure Data Box は、大容量データを物理アプライアンスに格納してMicrosoftへ送付し、オフラインで取り込むサービスです。回線が細い・大量データの初回移行に有効です。"},
+    {"id": 58, "domain": "Azureのアーキテクチャとサービス", "question": "ユーザーやグループのIDを管理し、サインインやアクセス制御の基盤となるAzureのサービスはどれですか？", "options": ["Microsoft Entra ID", "Azure Policy", "Azure Monitor", "Azure Advisor"], "answer": 0, "explanation": "Microsoft Entra ID（旧Azure Active Directory）は、クラウドベースのID／アクセス管理サービスで、認証・SSO・条件付きアクセスなどの基盤です。"},
+    {"id": 59, "domain": "Azureのアーキテクチャとサービス", "question": "「パスワード（知っているもの）」に加えて「スマホの承認（持っているもの）」など複数要素で本人確認する仕組みはどれですか？", "options": ["シングルサインオン（SSO）", "多要素認証（MFA）", "RBAC", "リソースロック"], "answer": 1, "explanation": "多要素認証（MFA）は、知識・所持・生体などの異なる要素を2つ以上組み合わせて認証し、なりすましのリスクを大きく下げます。"},
+    {"id": 60, "domain": "Azureのアーキテクチャとサービス", "question": "「ユーザーが誰であるかの確認（認証）」と「何を許可されているかの判定（認可）」の組み合わせとして正しいものはどれですか？", "options": ["認証＝権限の付与、認可＝本人確認", "認証＝本人確認、認可＝権限の判定", "両者は同じ意味", "どちらも暗号化を指す"], "answer": 1, "explanation": "認証（Authentication）は本人であることの確認、認可（Authorization）はその人が何にアクセスできるかの判定です。MFAやSSOは認証、RBACは認可に関わります。"},
+    {"id": 61, "domain": "Azureの管理とガバナンス", "question": "Azureへ移行する前に、想定する構成の月額コストを事前に試算できる無料のツールはどれですか？", "options": ["Microsoft Cost Management", "料金計算ツール（Pricing Calculator）", "Azure Advisor", "Azure Monitor"], "answer": 1, "explanation": "料金計算ツール（Pricing Calculator）は、利用予定のサービスを選んで見積もりを作成する事前試算ツールです。実績コストの分析はCost Managementを使います。"},
+    {"id": 62, "domain": "Azureの管理とガバナンス", "question": "オンプレミスでの運用コストとAzure移行後のコストを比較し、削減効果を試算するツールはどれですか？", "options": ["TCO計算ツール（Total Cost of Ownership Calculator）", "料金計算ツール", "Azure Advisor", "Service Health"], "answer": 0, "explanation": "TCO計算ツールは、現行オンプレミス環境の総所有コストとAzure移行後のコストを比較し、削減見込みを示します。"},
+    {"id": 63, "domain": "Azureの管理とガバナンス", "question": "実際に発生したAzureの利用コストを分析・可視化し、予算アラートを設定できるサービスはどれですか？", "options": ["Microsoft Cost Management", "Pricing Calculator", "TCO計算ツール", "Azure Policy"], "answer": 0, "explanation": "Microsoft Cost Management は、実績コストの分析・レポート・予算設定とアラートに使います。事前見積もりのPricing Calculatorとは役割が異なります。"},
+    {"id": 64, "domain": "Azureの管理とガバナンス", "question": "Azureの利用コストに影響を与える要素として正しいものはどれですか？", "options": ["リソースの種類・リージョン・送信データ量（下り）", "曜日のみ", "ユーザーの氏名", "タグの色"], "answer": 0, "explanation": "コストはリソースの種類・サイズ、配置リージョン、ネットワークの送信（下り）データ量などで変動します。リージョンによって価格が異なる点も重要です。"},
+    {"id": 65, "domain": "Azureの管理とガバナンス", "question": "リソースに「部門」や「プロジェクト」といったメタデータを付けて、コスト集計や整理に役立てる仕組みはどれですか？", "options": ["リソースロック", "タグ", "管理グループ", "サブネット"], "answer": 1, "explanation": "タグはキーと値のメタデータをリソースに付与し、コストレポートの分類や管理の整理に活用できます。"},
+    {"id": 66, "domain": "Azureの管理とガバナンス", "question": "1年または3年の使用を前提に容量を予約し、従量課金より大幅な割引を受けられる仕組みはどれですか？", "options": ["スポット価格", "予約（Reserved Instances）", "無料アカウント", "リソースロック"], "answer": 1, "explanation": "予約（Reservations／Reserved Instances）は、1年・3年の使用をコミットすることで従量課金より大きな割引を得られます。常時稼働の安定ワークロード向けです。"},
+    {"id": 67, "domain": "Azureの管理とガバナンス", "question": "作成されるリソースを特定リージョンに限定するなど、組織の標準やルールを強制するサービスはどれですか？", "options": ["Azure Policy", "Azure Monitor", "Azure Advisor", "Microsoft Defender for Cloud"], "answer": 0, "explanation": "Azure Policy は、リソースが規則に準拠しているかを評価し、非準拠の作成を拒否（deny）したり監査（audit）したりできます。"},
+    {"id": 68, "domain": "Azureの管理とガバナンス", "question": "重要なリソースの誤削除や誤変更を防ぐために設定する仕組みはどれですか？", "options": ["リソースロック（CanNotDelete／ReadOnly）", "タグ", "RBACロールの削除", "サブスクリプションの解約"], "answer": 0, "explanation": "リソースロックは、CanNotDelete（削除不可）やReadOnly（読み取り専用）を設定し、誤操作による削除・変更を防止します。"},
+    {"id": 69, "domain": "Azureの管理とガバナンス", "question": "複数のポリシーを1つにまとめて、サブスクリプションや管理グループへ一括適用する仕組みはどれですか？", "options": ["ポリシーイニシアティブ（イニシアチブ）", "リソースグループ", "可用性セット", "タグ"], "answer": 0, "explanation": "イニシアティブ（ポリシーセット）は、関連する複数のポリシーをまとめて割り当て、コンプライアンスを一元的に管理する仕組みです。"},
+    {"id": 70, "domain": "Azureの管理とガバナンス", "question": "ユーザーやグループに、必要最小限の操作権限だけを割り当てる仕組みはどれですか？", "options": ["多要素認証（MFA）", "ロールベースのアクセス制御（RBAC）", "条件付きアクセス", "リソースロック"], "answer": 1, "explanation": "RBACは、誰が・どのリソースに・どの操作をできるかをロールとして割り当て、最小権限の原則を実現します。"},
+    {"id": 71, "domain": "Azureの管理とガバナンス", "question": "RBACのロールを割り当てられる「スコープ」として正しい組み合わせはどれですか？", "options": ["管理グループ・サブスクリプション・リソースグループ・リソース", "タグ・色・名前のみ", "リージョンのみ", "ユーザーの部署名のみ"], "answer": 0, "explanation": "RBACは、管理グループ／サブスクリプション／リソースグループ／個々のリソースのいずれのスコープにも割り当てでき、上位のスコープは下位へ継承されます。"},
+    {"id": 72, "domain": "Azureの管理とガバナンス", "question": "組織全体のデータを横断的に検出・分類・管理し、データガバナンスを支援するサービスはどれですか？", "options": ["Microsoft Purview", "Azure Bastion", "Azure DNS", "Azure Files"], "answer": 0, "explanation": "Microsoft Purview は、データの検出・分類・系統管理などデータガバナンスとコンプライアンスを支援するサービスです。"},
+    {"id": 73, "domain": "Azureの管理とガバナンス", "question": "Microsoftの監査レポートやコンプライアンス関連ドキュメントを入手できるポータルはどれですか？", "options": ["Azureポータル", "サービス トラスト ポータル（Service Trust Portal）", "Cloud Shell", "Azure Advisor"], "answer": 1, "explanation": "サービス トラスト ポータルは、ISOやSOCなどの監査レポートやコンプライアンス資料を提供し、規制対応の確認に役立ちます。"},
+    {"id": 74, "domain": "Azureの管理とガバナンス", "question": "ブラウザ上のGUIで、Azureのリソースを作成・管理・監視できる統合管理画面はどれですか？", "options": ["Azureポータル", "Azure CLI", "ARMテンプレート", "Bicep"], "answer": 0, "explanation": "Azureポータルは、Webベースのグラフィカルな統合管理コンソールで、ほぼすべてのサービスをGUIで操作できます。"},
+    {"id": 75, "domain": "Azureの管理とガバナンス", "question": "ブラウザから直接、CLIやPowerShellのコマンドを実行できるAzureのシェル環境はどれですか？", "options": ["Azure Cloud Shell", "Azureモバイルアプリ", "ARMテンプレート", "Service Health"], "answer": 0, "explanation": "Azure Cloud Shell は、ブラウザ内でBash（Azure CLI）やPowerShellを使える対話型シェルで、ローカルインストールが不要です。"},
+    {"id": 76, "domain": "Azureの管理とガバナンス", "question": "コマンドラインでAzureを管理する方法に関する説明として正しいものはどれですか？", "options": ["Azure CLIとAzure PowerShellはどちらもコマンドでAzureを操作できる", "GUIでしか操作できない", "CLIは読み取り専用", "PowerShellはAzureでは使えない"], "answer": 0, "explanation": "Azure CLI（クロスプラットフォームのコマンド）とAzure PowerShell（コマンドレット）の両方で、コマンドラインからAzureを管理できます。"},
+    {"id": 77, "domain": "Azureの管理とガバナンス", "question": "オンプレミスや他社クラウド上のサーバーを、Azureのポリシーや管理機能で一元管理できるサービスはどれですか？", "options": ["Azure Arc", "Azure Bastion", "Azure Monitor", "Azure Files"], "answer": 0, "explanation": "Azure Arc は、オンプレミスやマルチクラウド上のリソースをAzureの管理面に取り込み、ポリシーやガバナンスを一元適用できるようにします。"},
+    {"id": 78, "domain": "Azureの管理とガバナンス", "question": "インフラの構成をコードで宣言的に定義し、繰り返し同じ環境を自動展開（IaC）するための、Azureネイティブなファイルはどれですか？", "options": ["ARMテンプレート", "Excelファイル", "Wordファイル", "PDFフォーム"], "answer": 0, "explanation": "ARMテンプレート（JSON）は、Azureリソースを宣言的に定義し、同一構成を繰り返し自動デプロイできるInfrastructure as Codeの仕組みです。"},
+    {"id": 79, "domain": "Azureの管理とガバナンス", "question": "ARMテンプレートより簡潔な構文でAzureのインフラをコード定義できる、ドメイン固有言語はどれですか？", "options": ["Bicep", "YAML only", "COBOL", "HTML"], "answer": 0, "explanation": "Bicepは、ARMテンプレートをより読みやすく書ける宣言的なDSLで、デプロイ時にARMへ変換されます。IaCの記述を簡潔にします。"},
+    {"id": 80, "domain": "Azureの管理とガバナンス", "question": "外出先からスマートフォンでAzureリソースの状態確認や簡単な操作を行える手段はどれですか？", "options": ["Azureモバイルアプリ", "ARMテンプレート", "Bicep", "Service Trust Portal"], "answer": 0, "explanation": "Azureモバイルアプリは、スマートフォンからリソースの監視やアラート確認、基本的な操作を行えます。"},
+    {"id": 81, "domain": "Azureの管理とガバナンス", "question": "コスト・セキュリティ・信頼性・パフォーマンスなどのベストプラクティスに基づく改善提案を提示するサービスはどれですか？", "options": ["Azure Advisor", "Azure Monitor", "Azure Policy", "Service Health"], "answer": 0, "explanation": "Azure Advisor は、利用状況を分析し、コスト最適化・セキュリティ・信頼性・パフォーマンス・優れた運用の観点で具体的な推奨事項を提示します。"},
+    {"id": 82, "domain": "Azureの管理とガバナンス", "question": "Azure側のサービス障害や計画メンテナンス、稼働状況に関する情報を確認できるサービスはどれですか？", "options": ["Azure Service Health", "Azure Advisor", "Azure Monitor", "Cost Management"], "answer": 0, "explanation": "Azure Service Health は、利用中のサービスに影響する障害・計画メンテナンス・正常性に関する個別の通知や状況を提供します。"},
+    {"id": 83, "domain": "Azureの管理とガバナンス", "question": "アプリやインフラからメトリックやログなどのテレメトリを収集し、可視化・分析する基盤サービスはどれですか？", "options": ["Azure Monitor", "Azure Policy", "Azure Arc", "Pricing Calculator"], "answer": 0, "explanation": "Azure Monitor は、メトリックとログを収集して可視化・分析・アラートを行う統合監視基盤です。Log AnalyticsやApplication Insightsを内包します。"},
+    {"id": 84, "domain": "Azureの管理とガバナンス", "question": "収集したログに対してクエリ（KQL）を実行し、横断的に分析できるAzure Monitorの構成要素はどれですか？", "options": ["Log Analytics", "Service Health", "Azure Advisor", "ARMテンプレート"], "answer": 0, "explanation": "Log Analytics は、Azure MonitorのログデータをKQL（Kusto Query Language）で検索・分析するためのワークスペースです。"},
+    {"id": 85, "domain": "Azureの管理とガバナンス", "question": "Webアプリの応答時間や例外・依存関係などの性能をリアルタイムに監視するAzure Monitorの機能はどれですか？", "options": ["Application Insights", "Azure Policy", "Azure Bastion", "Cost Management"], "answer": 0, "explanation": "Application Insights は、アプリケーションパフォーマンス管理（APM）機能で、応答時間・障害率・利用状況などを可視化します。"},
+    {"id": 86, "domain": "Azureの管理とガバナンス", "question": "監視している指標が閾値を超えたときに、メールやアクションで自動的に通知する仕組みはどれですか？", "options": ["アラート（Alerts）", "タグ", "リソースロック", "サブネット"], "answer": 0, "explanation": "アラートは、メトリックやログの条件が満たされたときに通知やアクション（アクショングループ）を発火させ、問題への早期対応を可能にします。"},
+    {"id": 87, "domain": "Azureの管理とガバナンス", "question": "数百のサブスクリプションに、組織共通のポリシーやアクセス制御を一括で適用したい場合に使う階層はどれですか？", "options": ["リソースグループ", "管理グループ", "可用性ゾーン", "タグ"], "answer": 1, "explanation": "管理グループは、複数サブスクリプションをまとめてガバナンス（ポリシー・RBAC）を一括適用でき、大規模組織の統制に有効です。"},
+    {"id": 88, "domain": "Azureの管理とガバナンス", "question": "Azureが取得している各種コンプライアンス認証や、信頼・プライバシーに関する情報を確認できる場所はどれですか？", "options": ["Microsoft トラスト センター／Service Trust Portal", "Cloud Shell", "Bicep", "Azure DNS"], "answer": 0, "explanation": "Microsoft トラスト センターやサービス トラスト ポータルでは、Azureのコンプライアンス認証・セキュリティ・プライバシーに関する情報を確認できます。"},
+    {"id": 89, "domain": "Azureの管理とガバナンス", "question": "Azure Policyの「効果（effect）」に関する説明として正しいものはどれですか？", "options": ["denyは非準拠リソースの作成を拒否し、auditは作成を許可しつつ記録する", "denyとauditは同じ動作", "auditはリソースを自動削除する", "denyは課金を止める"], "answer": 0, "explanation": "Policyのdeny効果は非準拠リソースの作成・更新を拒否し、audit効果は許可したうえで非準拠として記録します。用途に応じて使い分けます。"},
+    {"id": 90, "domain": "Azureの管理とガバナンス", "question": "Azure Advisorが提案する「コスト最適化」の典型例として正しいものはどれですか？", "options": ["使用率の低いVMの停止やサイズ変更（右サイズ化）を推奨する", "すべてのVMを削除する", "リージョンを自動で増やす", "タグをすべて削除する"], "answer": 0, "explanation": "Advisorのコスト最適化では、低使用率VMの停止・右サイズ化や、予約購入による割引などを提案し、無駄なコストの削減を支援します。"}
+  ]
+}
+</script>
+
+<script>
+"use strict";
+const LS_KEY = "az900_progress_v1";
+const ABC = ["A","B","C","D","E","F"];
+
+let ALL = [];        // 全問題
+let LIST = [];       // 現在の出題リスト
+let idx = 0;         // 現在位置
+let progress = {};   // { id: {seen:true, correct:bool} }
+
+const $ = s => document.querySelector(s);
+
+/* ---------- データ読み込み ---------- */
+function loadEmbedded(){
+  try{
+    const raw = JSON.parse($("#questionData").textContent);
+    return normalize(raw);
+  }catch(e){ return []; }
+}
+function normalize(raw){
+  const arr = Array.isArray(raw) ? raw : (raw.questions || []);
+  return arr.filter(q => q && q.question && Array.isArray(q.options))
+            .map((q,i) => ({
+              id: (q.id!=null)? q.id : i+1,
+              domain: q.domain || "未分類",
+              question: String(q.question),
+              options: q.options.map(String),
+              answer: Array.isArray(q.answer)? q.answer.slice() : [Number(q.answer)||0],
+              explanation: q.explanation || ""
+            }));
+}
+function loadProgress(){
+  try{ progress = JSON.parse(localStorage.getItem(LS_KEY)) || {}; }
+  catch(e){ progress = {}; }
+}
+function saveProgress(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(progress)); }catch(e){}
+}
+
+/* ---------- 出題リスト構築 ---------- */
+function buildDomains(){
+  const sel = $("#domain");
+  const doms = [...new Set(ALL.map(q=>q.domain))];
+  sel.innerHTML = '<option value="__all">すべての分野</option>' +
+    doms.map(d=>`<option value="${escAttr(d)}">${escHtml(d)}</option>`).join("");
+}
+function applyFilters(){
+  const dom = $("#domain").value;
+  const mode = $("#mode").value;
+  let list = ALL.filter(q => dom==="__all" || q.domain===dom);
+  if(mode==="review")  list = list.filter(q => progress[q.id] && progress[q.id].correct===false);
+  if(mode==="unseen")  list = list.filter(q => !progress[q.id] || !progress[q.id].seen);
+  if($("#order").value==="shuffle") list = shuffle(list);
+  LIST = list; idx = 0;
+  render();
+}
+function shuffle(a){
+  a=a.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+/* ---------- 描画 ---------- */
+let answered = false;
+let picked = [];
+
+function render(){
+  updateStats();
+  const empty = LIST.length===0;
+  $("#quizCard").classList.toggle("hidden", empty);
+  $("#emptyCard").classList.toggle("hidden", !empty);
+  if(empty){
+    const mode=$("#mode").value;
+    $("#emptyMsg").textContent =
+      mode==="review" ? "要復習の問題はありません。すべて正解済みです 🎉" :
+      mode==="unseen" ? "未着手の問題はありません。全問に取り組み済みです 🎉" :
+      "この条件に該当する問題がありません。";
+    return;
+  }
+  if(idx<0) idx=0; if(idx>=LIST.length) idx=LIST.length-1;
+  const q = LIST[idx];
+  answered=false; picked=[];
+  $("#qDomain").textContent = q.domain;
+  $("#qText").textContent = q.question;
+  $("#qPos").textContent = `${idx+1} / ${LIST.length} 問`;
+  const multi = q.answer.length>1;
+  $("#qOpts").innerHTML = q.options.map((o,i)=>
+    `<div class="opt" data-i="${i}"><span class="mk">${ABC[i]||i+1}</span><span>${escHtml(o)}</span></div>`
+  ).join("");
+  $("#qOpts").querySelectorAll(".opt").forEach(el=>el.onclick=()=>pick(el));
+  const fb = $("#qFeed"); fb.className="feedback"; fb.innerHTML="";
+  $("#checkBtn").disabled=false;
+  $("#checkBtn").textContent = multi ? "採点する（複数選択可）" : "採点する";
+  $("#prevBtn").disabled = idx===0;
+  $("#nextBtn").disabled = idx===LIST.length-1;
+}
+
+function pick(el){
+  if(answered) return;
+  const q=LIST[idx];
+  const i=Number(el.dataset.i);
+  if(q.answer.length>1){
+    const p=picked.indexOf(i);
+    if(p>=0){ picked.splice(p,1); el.classList.remove("sel"); }
+    else { picked.push(i); el.classList.add("sel"); }
+  }else{
+    picked=[i];
+    $("#qOpts").querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+    el.classList.add("sel");
+  }
+}
+
+function check(){
+  if(answered) return;
+  if(picked.length===0){ flash($("#checkBtn")); return; }
+  const q=LIST[idx];
+  answered=true;
+  const correctSet=q.answer.slice().sort().join(",");
+  const pickedSet=picked.slice().sort().join(",");
+  const ok = correctSet===pickedSet;
+  $("#qOpts").querySelectorAll(".opt").forEach(el=>{
+    const i=Number(el.dataset.i);
+    el.classList.add("locked");
+    if(q.answer.includes(i)) el.classList.add("correct");
+    else if(picked.includes(i)) el.classList.add("wrong");
+  });
+  const fb=$("#qFeed");
+  fb.className="feedback show "+(ok?"ok":"ng");
+  fb.innerHTML=`<div class="ttl">${ok?"正解！":"不正解"}</div>`+
+    (q.explanation?`<div class="exp">${escHtml(q.explanation)}</div>`:"");
+  $("#checkBtn").disabled=true;
+  progress[q.id]={seen:true, correct:ok};
+  saveProgress();
+  updateStats();
+  $("#prevBtn").disabled = idx===0;
+  $("#nextBtn").disabled = idx===LIST.length-1;
+}
+
+function updateStats(){
+  const total=ALL.length;
+  const seen=ALL.filter(q=>progress[q.id]&&progress[q.id].seen).length;
+  const correct=ALL.filter(q=>progress[q.id]&&progress[q.id].correct===true).length;
+  const review=ALL.filter(q=>progress[q.id]&&progress[q.id].correct===false).length;
+  $("#sProgress").textContent=`${seen} / ${total}`;
+  $("#sAccuracy").textContent= seen? Math.round(correct/seen*100)+"%（正解 "+correct+"）" : "—";
+  $("#sReview").textContent=review;
+  $("#progBar").style.width = total? (seen/total*100)+"%" : "0%";
+}
+
+/* ---------- ユーティリティ ---------- */
+function escHtml(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
+function escAttr(s){return escHtml(s);}
+function flash(el){el.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:200});}
+
+/* ---------- イベント ---------- */
+$("#checkBtn").onclick=check;
+$("#nextBtn").onclick=()=>{ if(idx<LIST.length-1){idx++;render();} };
+$("#prevBtn").onclick=()=>{ if(idx>0){idx--;render();} };
+$("#domain").onchange=applyFilters;
+$("#order").onchange=applyFilters;
+$("#mode").onchange=applyFilters;
+$("#resetBtn").onclick=()=>{
+  if(confirm("学習記録（進捗・正答率・要復習）をすべて消去します。よろしいですか？")){
+    progress={}; saveProgress(); applyFilters();
+  }
+};
+$("#importBtn").onclick=()=>$("#fileInput").click();
+$("#fileInput").onchange=ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=normalize(JSON.parse(r.result));
+      if(data.length===0){ alert("問題が読み取れませんでした。ファイルの形式をご確認ください。"); return; }
+      ALL=data; $("#srcHint").textContent=`読み込み済み：${f.name}（${ALL.length}問）`;
+      buildDomains(); applyFilters();
+      alert(`${ALL.length}問を読み込みました。`);
+    }catch(e){ alert("JSONの読み込みに失敗しました。ファイルの形式をご確認ください。"); }
+  };
+  r.readAsText(f,"utf-8");
+  ev.target.value="";
+};
+
+/* ---------- 起動 ---------- */
+loadProgress();
+ALL=loadEmbedded();
+$("#srcHint").textContent=`サンプル問題 ${ALL.length}問を表示中（「問題ファイルを読み込む」で自分の問題に差し替えできます）`;
+buildDomains();
+applyFilters();
+</script>
+</body>
+</html>
